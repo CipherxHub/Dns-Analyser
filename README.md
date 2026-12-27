@@ -1,89 +1,61 @@
-# DNS Traffic Analyzer
+# DNS Traffic Analyser
 
-The **DNS Traffic Analyzer** is a Python-based tool designed to capture, analyze, and report DNS traffic. It provides insights into DNS queries, flags, and entropy, helping identify potential anomalies such as DNS tunneling, misconfigurations, or malicious activities.
+**Records the DNS lookups on your computer, scores how random each name looks, and writes a JSON file and a PDF report.**
 
----
+![Python](https://img.shields.io/badge/python-3-blue)
+![Scapy](https://img.shields.io/badge/built%20with-Scapy-orange)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-## Features
+Malware often hides in DNS: it looks up machine-made names, or smuggles data inside them. Those names tend to look more random than ordinary ones, and this tool measures that.
 
-- **Packet Capture**: Captures DNS packets over UDP port 53 for a user-defined duration.
-- **Entropy Calculation**: Computes Shannon entropy for domain names to detect suspicious patterns.
-- **DNS Flag Parsing**: Decodes DNS flags into human-readable formats.
-- **Detailed Reporting**:
-    - **JSON Output**: Saves analysis results in a structured JSON file.
-    - **PDF Report**: Generates a professional PDF report with detailed insights.
-- **Remarks Generation**: Provides remarks based on entropy and DNS flags to highlight potential issues.
+## Set up
 
----
-
-## Installation
-
-1. Clone the repository:
-     ```bash
-     git clone [https://github.com/CipherxHub/Dns-Analyser]
-     cd Dns-Analyzer
-     ```
-
-2. Install dependencies:
-     ```bash
-     pip install -r requirements.txt
-     ```
-
----
-
-## Usage
-
-1. Run the script:
-     ```bash
-     python Dns_Analyser.py
-     ```
-
-2. Enter the duration (in seconds) for DNS packet capture when prompted.
-
-3. After capturing, the tool will:
-     - Save captured packets to `dns_capture.pcap`.
-     - Analyze the packets and save results to:
-         - `output.json` (JSON format)
-         - `dns_report.pdf` (PDF report)
-
----
-
-## Output Files
-
-- **dns_capture.pcap**: Raw captured DNS packets.
-- **output.json**: JSON file containing detailed analysis results.
-- **dns_report.pdf**: PDF report summarizing the analysis.
-
----
-
-## Remarks and Insights
-
-- **High Entropy Domains**: Indicates potential DNS tunneling or DGA (Domain Generation Algorithm) activity.
-- **Refused Queries**: Highlights DNS queries refused by the server.
-- **Unsuccessful Responses**: Identifies misconfigurations or potential attacks.
-
----
-
-## Dependencies
-
-- **Python 3.6+**
-- **Scapy**: For packet capture and analysis.
-- **NumPy**: For entropy calculation.
-- **ReportLab**: For generating PDF reports.
-
-Install dependencies using:
 ```bash
-pip install scapy numpy reportlab
+git clone https://github.com/CipherxHub/Dns-Analyser.git
+cd Dns-Analyser
+pip install -r requirements.txt
 ```
 
----
+Capturing packets needs extra rights: use `sudo` on Linux and macOS. On Windows, install [Npcap](https://npcap.com/) and run your terminal as administrator.
+
+## Use it
+
+```bash
+python Dns_Analyser.py
+```
+
+Enter how many seconds to listen, then browse as usual. You get three files:
+
+| File | What's in it |
+|---|---|
+| `dns_capture.pcap` | The raw packets, which open in Wireshark |
+| `output.json` | Every lookup with its addresses, flags, score and remark |
+| `dns_report.pdf` | The same as a readable report |
+
+> [!CAUTION]
+> These files show which sites you visited and your network addresses. Don't share or commit them without checking.
+
+## How names are scored
+
+The score is [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)): the more evenly mixed the characters, the higher it is. Above **3.5** is flagged.
+
+| Name | Score | Remark |
+|---|---|---|
+| `github.com` | 3.28 | Normal query |
+| `login.microsoftonline.com` | 3.47 | Normal query |
+| `safebrowsing.googleapis.com` | 3.80 | High entropy, a **false alarm** |
+| `x7f9q2kz81mvb4tw.example.com` | 4.39 | High entropy |
+
+Long, ordinary names can score high too, so treat a flag as a reason to look closer, not as proof. The tool also notes refused and failed lookups.
+
+## Limits
+
+- Only plain DNS over UDP port 53. Encrypted DNS, which many browsers use, isn't seen.
+- IPv4 only. An IPv6 lookup in the capture stops the analysis.
+- If nothing is captured, it stops with a file error. Listen for longer and open a new site.
+
+Use it only on networks you own or have permission to monitor.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-## Disclaimer
-
-This tool is intended for educational and research purposes only. Ensure you have proper authorization before capturing network traffic.
+[MIT](LICENSE)
