@@ -1,5 +1,10 @@
 # Captures and reports show private browsing data: never commit them
-dns_capture.pcap
+*.pcap
+*.pcapng
 output.json
+output.csv
+summary.json
 dns_report.pdf
+*.part
 __pycache__/
+.pytest_cache/
