@@ -1,3 +1,2 @@
-scapy
-numpy
-reportlab
+scapy>=2.6.0
+reportlab>=4.0
